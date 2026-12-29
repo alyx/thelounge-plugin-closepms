@@ -2,6 +2,24 @@
 
 A plugin for [The Lounge](https://thelounge.chat) that closes every open private-message tab on the current IRC network. Requires The Lounge 4.5 or newer in the 4.x series.
 
+## Install with Docker Compose
+
+Run this from your Compose project directory with the [official The Lounge image](https://github.com/thelounge/thelounge-docker) and a running service named `thelounge`. This downloads the source for ClosePMs v1.1.0 from GitHub and installs it on your persistent Lounge volume. No GitHub token is needed.
+
+```sh
+docker compose exec -T thelounge sh -euc '
+  rev=f4e08d357e7ead619473ce18df182c5d29e284a9
+  dir="$THELOUNGE_HOME/plugin-sources/closepms/$rev"
+  mkdir -p "$dir"
+  set -o pipefail
+  wget -qO- "https://codeload.github.com/alyx/thelounge-plugin-closepms/tar.gz/$rev" |
+    tar -xz --strip-components=1 -C "$dir"
+  thelounge install "file:$dir"
+' && docker compose restart thelounge
+```
+
+To update, set `rev` to the new release's commit SHA and rerun the command.
+
 ## Install from GitHub Packages
 
 Run these steps as the OS user that runs The Lounge. Open the `packages` directory next to The Lounge's `config.js`. The following command uses the default npm or source installation path.
@@ -10,7 +28,7 @@ Run these steps as the OS user that runs The Lounge. Open the `packages` directo
 cd "${THELOUNGE_HOME:-$HOME/.thelounge}/packages"
 ```
 
-For a system package, check `/etc/thelounge/packages`. For the official Docker image, use `/var/opt/thelounge/packages` inside the container.
+For a system package, check `/etc/thelounge/packages`.
 
 Create or edit `.npmrc` in that directory. Set its permissions to `0600` and add these lines, replacing `YOUR_TOKEN` with a [classic GitHub personal access token with `read:packages`](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-with-a-personal-access-token). Your account must have access to the package.
 
