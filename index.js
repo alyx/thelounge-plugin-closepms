@@ -1,17 +1,16 @@
 "use strict";
 
-const Chan = require("thelounge/src/models/chan");
-
 const closePMsCommand = {
-    input: function (client, target, command, args) {
-        let network = target.network;
-        network.channels.forEach((chan) => {
-            if (chan.type == Chan.Type.QUERY) {
-                client.runAsUser("/part " + chan.name, target.chan.id);
-            }
-        });
+    input(client, { network, chan }) {
+        // The issuing tab must stay open until all /part commands have run.
+        const source = chan.type === "query" ? network.getLobby() : chan;
+        const queries = network.channels.filter((channel) => channel.type === "query");
+
+        for (const query of queries) {
+            client.runAsUser(`/part ${query.name}`, source.id);
+        }
     },
-    allowDisconnected: true
+    allowDisconnected: true,
 };
 
 module.exports = {
